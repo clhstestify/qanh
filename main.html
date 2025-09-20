@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra GDKT&PL 12</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .card {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .question {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background-color: #f9fafb;
+            border-radius: 0.75rem;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+        }
+        .option-item {
+            margin-bottom: 0.5rem;
+        }
+        .option-label {
+            display: block;
+            padding: 0.75rem 1rem;
+            background-color: #e5e7eb;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .option-label:hover {
+            background-color: #d1d5db;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .button {
+            background-color: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+            border: none;
+        }
+        .button:hover {
+            background-color: #059669;
+        }
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 1rem;
+        }
+        .timer i {
+            margin-right: 0.5rem;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            margin-top: 0.5rem;
+        }
+
+        /* Styling for the result section */
+        .result-container {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            transition: all 0.5s ease-in-out;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-circle.excellent {
+            background-color: #22c55e;
+        }
+
+        .score-circle.good {
+            background-color: #f59e0b;
+        }
+
+        .score-circle.average {
+            background-color: #3b82f6;
+        }
+
+        .score-circle.poor {
+            background-color: #ef4444;
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            color: #4a5568;
+        }
+        .loading span {
+            animation: bounce 0.6s infinite alternate;
+        }
+        .loading span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .loading span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-8px);
+            }
+        }
+        .explanation {
+            background-color: #e0f2fe;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #3b82f6;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Phần 1: Nhập thông tin người dùng -->
+        <div id="intro-card" class="card">
+            <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Thông Tin Cá Nhân</h1>
+            <div class="mb-4">
+                <label for="name" class="block text-gray-700 font-semibold mb-2">Họ và tên</label>
+                <input type="text" id="name" class="input-field" placeholder="Nhập họ và tên của bạn...">
+            </div>
+            <div class="mb-6">
+                <label for="class" class="block text-gray-700 font-semibold mb-2">Lớp</label>
+                <input type="text" id="class" class="input-field" placeholder="Nhập lớp học của bạn...">
+            </div>
+            <div class="flex justify-center">
+                <button id="start-button" class="button">Bắt đầu bài làm</button>
+            </div>
+        </div>
+
+        <!-- Phần 2: Bài kiểm tra -->
+        <div id="quiz-card" class="card hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-3xl font-bold text-center text-gray-800">Kiểm tra GDKT&PL 12</h1>
+                <i class="fas fa-robot text-4xl text-blue-500"></i>
+            </div>
+            <div class="timer">
+                <i class="fas fa-clock"></i>
+                <span id="countdown">45:00</span>
+            </div>
+            <div id="quiz-container"></div>
+            <div class="flex justify-center mt-6">
+                <button id="submit-button" class="button">Nộp Bài</button>
+            </div>
+        </div>
+
+        <!-- Phần 3: Kết quả -->
+        <div id="result-card" class="card hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Kết Quả</h2>
+            <div class="mb-6 text-center">
+                <p class="text-lg font-semibold text-gray-700">Họ và tên: <span id="result-name" class="font-normal text-gray-900"></span></p>
+                <p class="text-lg font-semibold text-gray-700">Lớp: <span id="result-class" class="font-normal text-gray-900"></span></p>
+            </div>
+            
+            <div class="result-container">
+                <div id="score-circle" class="score-circle">
+                    <span id="score-display"></span>
+                    <span class="text-base font-normal">/ 10</span>
+                </div>
+                <div class="text-xl font-semibold mt-4 mb-2" id="comment-display"></div>
+                <button id="review-button" class="button mt-4 hidden">Xem giải thích chi tiết ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách câu hỏi và đáp án
+        const questions = [
+            {
+                question: "Quyền và nghĩa vụ công dân không bị phân biệt bởi dân tộc, giới tính, tôn giáo, giàu nghèo, thành phần và địa vị xã hội là nội dung quyền bình đẳng về",
+                options: ["trách nhiệm pháp lí.", "nghĩa vụ pháp lý.", "quyền và nghĩa vụ.", "nghĩa vụ và trách nhiệm."],
+                answer: "C"
+            },
+            {
+                question: "Bất kỳ công dân nào nếu có đủ các điều kiện theo quy định của pháp luật đều bình đẳng về cơ hội học tập là thể hiện công dân bình đẳng về",
+                options: ["tập tục.", "quyền.", "trách nhiệm.", "nghĩa vụ."],
+                answer: "B"
+            },
+            {
+                question: "Bất kỳ công dân nào nếu có đủ các điều kiện theo quy định của pháp luật đều tham gia quản lý nhà nước và xã hội là thể hiện công dân bình đẳng về",
+                options: ["tập tục.", "trách nhiệm.", "quyền.", "nghĩa vụ."],
+                answer: "C"
+            },
+            {
+                question: "Theo quy định của pháp luật, quyền và nghĩa vụ của công dân không bị phân biệt bởi",
+                options: ["năng lực trách nhiệm pháp lí.", "trạng thái sức khỏe tâm thần.", "thành phần và địa vị xã hội.", "tâm lí và yếu tố thể chất."],
+                answer: "C"
+            },
+            {
+                question: "Mọi công dân không bị phân biệt đối xử trong việc hưởng quyền, thực hiện nghĩa vụ và phải chịu trách nhiệm pháp lý là một trong những quy định của pháp luật về",
+                options: ["ngang bằng về lợi nhuận.", "thoả mãn tất cả nhu cầu.", "bình đẳng của công dân.", "phân biệt dân tộc và tôn giáo."],
+                answer: "C"
+            },
+            {
+                question: "Theo quy định của pháp luật, công dân thực hiện hành vi nào sau đây là thực hiện đúng quyền tự do ngôn luận của công dân?",
+                options: ["Thực hiện nghĩa vụ học tập.", "Theo dõi diễn biến dịch bệnh.", "Đã tham gia giải cứu nạn nhân.", "Giám hộ trẻ em khuyết tật."],
+                answer: "A"
+            },
+            {
+                question: "Theo quy định của pháp luật, công dân thực hiện hành vi nào sau đây là vi phạm quyền tự do ngôn luận của công dân?",
+                options: ["Ngăn chặn người khác góp ý, phê bình.", "Quản lí hoạt động truyền thông.", "Giám hộ trẻ vị thành niên.", "Công khai hộp thư điện tử của bản thân."],
+                answer: "A"
+            },
+            {
+                question: "Anh B viết bài đăng báo kiến nghị về tình trạng một số hộ kinh doanh không tuân thủ quy định bảo vệ môi trường. Việc làm của anh B là thực hiện quyền nào dưới đây của công dân?",
+                options: ["Quyền tự do ngôn luận, tự do báo chí.", "Quyền bảo đảm bí mật thư tín, điện thoại.", "Quyền được pháp luật bảo hộ về danh dự, nhân phẩm.", "Quyền được pháp luật bảo hộ về tính mạng, sức khỏe."],
+                answer: "A"
+            },
+            {
+                question: "Công dân có thể viết bài gửi đăng báo, bày tỏ ý kiến của mình về chủ trương, chính sách và pháp luật của Nhà nước thông qua quyền nào dưới đây?",
+                options: ["Quyền ứng cử, bầu cử.", "Tự do ngôn luận, báo chí.", "Quyền khiếu nại.", "Quyền tố cáo."],
+                answer: "B"
+            },
+            {
+                question: "Ông B viết bài đăng báo bày tỏ quan điểm của mình về việc sử dụng thực phẩm sạch trong chế biến thức ăn. Ông B đã thực hiện quyền nào dưới đây của công dân?",
+                options: ["Quản lí nhà nước.", "Tự do ngôn luận.", "Được phát triển.", "Lao động."],
+                answer: "B"
+            },
+            {
+                question: "Trong nền kinh tế hàng hoá, mục đích của người sản xuất là",
+                options: ["tối đa hóa lợi nhuận.", "tối thiểu hóa chi phí.", "đạt được sự công nhận xã hội.", "cung cấp sản phẩm chất lượng cao."],
+                answer: "A"
+            },
+            {
+                question: "Yếu tố nào sau đây không phải là chức năng của tiền tệ?",
+                options: ["phương tiện trao đổi.", "phương tiện cất trữ.", "thước đo giá trị.", "phương tiện sản xuất."],
+                answer: "D"
+            },
+            {
+                question: "Quan hệ cung - cầu trong sản xuất và tiêu dùng là quan hệ giữa",
+                options: ["người sản xuất và người tiêu dùng.", "người mua và người bán.", "lượng hàng hóa sản xuất và lượng hàng hóa tiêu thụ.", "người cung cấp và người phân phối."],
+                answer: "C"
+            },
+            {
+                question: "Bình đẳng trong kinh doanh được thể hiện ở việc mọi doanh nghiệp đều có quyền",
+                options: ["tự do cạnh tranh không giới hạn.", "tham gia thị trường theo quy định của pháp luật.", "tự ý định giá sản phẩm của mình.", "ngăn cản đối thủ cạnh tranh."],
+                answer: "B"
+            },
+            {
+                question: "Nhà nước thực hiện quyền quản lý xã hội thông qua các công cụ nào?",
+                options: ["tập tục, thói quen.", "quy phạm đạo đức, văn hóa.", "pháp luật, chính sách.", "quan hệ cá nhân, uy tín."],
+                answer: "C"
+            },
+            {
+                question: "Theo quy định của pháp luật, công dân có quyền tự do kinh doanh trong những ngành, nghề mà",
+                options: ["pháp luật cho phép.", "pháp luật không cấm.", "chính quyền địa phương cho phép.", "doanh nghiệp quyết định."],
+                answer: "B"
+            },
+            {
+                question: "Bình đẳng trong lao động là bình đẳng giữa người lao động và người sử dụng lao động thông qua",
+                options: ["quyết định của người sử dụng lao động.", "thỏa thuận trong hợp đồng lao động.", "chủ trương của công đoàn.", "quy định của nội quy công ty."],
+                answer: "B"
+            },
+            {
+                question: "Một trong những nội dung của quyền bình đẳng trong hôn nhân và gia đình là",
+                options: ["bình đẳng về giới tính.", "bình đẳng về địa vị xã hội.", "bình đẳng về quyền và nghĩa vụ giữa vợ và chồng.", "bình đẳng về tuổi tác và học vấn."],
+                answer: "C"
+            },
+            {
+                question: "Quyền học tập của công dân được thể hiện ở việc công dân có quyền học ở",
+                options: ["các trường công lập.", "các trường dân lập.", "các trường quốc tế.", "tất cả các trường, không phân biệt loại hình."],
+                answer: "D"
+            },
+            {
+                question: "Công dân có quyền tự do nghiên cứu khoa học, tự do sáng tạo là một trong những nội dung của quyền bình đẳng về",
+                options: ["học tập.", "kinh doanh.", "lao động.", "phát triển."],
+                answer: "D"
+            },
+            {
+                question: "Một trong những nội dung của quyền bình đẳng trong kinh doanh là",
+                options: ["tự ý định giá sản phẩm.", "tự do lựa chọn ngành nghề.", "ngăn cản đối thủ cạnh tranh.", "buôn bán hàng cấm."],
+                answer: "B"
+            },
+            {
+                question: "Theo quy định của pháp luật, mọi công dân khi có đủ điều kiện đều được nhà nước bảo vệ quyền và lợi ích hợp pháp là nội dung của quyền",
+                options: ["tự do ngôn luận.", "bình đẳng trước pháp luật.", "tự do kinh doanh.", "hôn nhân và gia đình."],
+                answer: "B"
+            },
+            {
+                question: "Anh A và chị B kết hôn tự nguyện. Điều này thể hiện nội dung nào của pháp luật hôn nhân và gia đình?",
+                options: ["Bình đẳng về tài sản.", "Bình đẳng về quan hệ nhân thân.", "Bình đẳng về tài chính.", "Hôn nhân tự nguyện, tiến bộ."],
+                answer: "D"
+            },
+            {
+                question: "Một trong những nội dung cơ bản của pháp luật về phát triển kinh tế là",
+                options: ["bảo vệ quyền và lợi ích hợp pháp của người lao động.", "thúc đẩy cạnh tranh không lành mạnh.", "độc quyền trong sản xuất.", "khuyến khích buôn lậu."],
+                answer: "A"
+            },
+            {
+                question: "Pháp luật quy định công dân bình đẳng về quyền và nghĩa vụ có ý nghĩa",
+                options: ["bảo đảm quyền lợi cho người giàu.", "tạo điều kiện cho mọi người phát triển.", "tạo sự phân biệt giữa các tầng lớp.", "chỉ áp dụng cho người có địa vị cao."],
+                answer: "B"
+            },
+            {
+                question: "Công dân có quyền tự do đi lại và cư trú ở trong nước là một trong những nội dung của quyền",
+                options: ["bầu cử.", "lao động.", "tự do cư trú.", "học tập."],
+                answer: "C"
+            },
+            {
+                question: "Hành vi nào sau đây không vi phạm quyền tự do cư trú của công dân?",
+                options: ["Ngăn cản người khác chuyển đến nơi ở mới.", "Đe dọa buộc người khác rời khỏi nơi ở.", "Đăng kí tạm trú khi đến nơi ở mới.", "Xâm nhập nơi ở của người khác."],
+                answer: "C"
+            },
+            {
+                question: "Theo quy định của pháp luật, công dân có quyền bí mật về thư tín, điện thoại, điện tín. Hành vi nào sau đây vi phạm quyền đó?",
+                options: ["Đọc trộm tin nhắn của người khác.", "Sử dụng điện thoại công cộng.", "Gọi điện thoại cho người thân.", "Gửi thư qua bưu điện."],
+                answer: "A"
+            },
+            {
+                question: "Quyền được bảo hộ về tính mạng, sức khỏe, danh dự và nhân phẩm của công dân được pháp luật bảo đảm. Hành vi nào sau đây vi phạm quyền đó?",
+                options: ["Làm nhục người khác.", "Nhận xét về một tác phẩm nghệ thuật.", "Góp ý kiến về một chính sách mới.", "Tuyên truyền về luật giao thông."],
+                answer: "A"
+            },
+            {
+                question: "Trong xã hội hiện đại, vai trò của pháp luật đối với kinh tế là",
+                options: ["hạn chế sự phát triển kinh tế.", "chỉ điều chỉnh các hoạt động sản xuất.", "thúc đẩy, điều tiết và bảo vệ sự phát triển kinh tế.", "chỉ bảo vệ quyền lợi của nhà nước."],
+                answer: "C"
+            },
+            {
+                question: "Công dân có quyền tham gia quản lý nhà nước và xã hội. Điều này có nghĩa là",
+                options: ["công dân có thể tự ý thay đổi pháp luật.", "công dân có quyền bầu cử và ứng cử.", "công dân có quyền điều khiển chính phủ.", "công dân có quyền quyết định mọi vấn đề của đất nước."],
+                answer: "B"
+            },
+            {
+                question: "Một trong những nội dung của quyền bình đẳng giữa các dân tộc là",
+                options: ["công dân thuộc dân tộc thiểu số không phải chịu trách nhiệm pháp lí.", "các dân tộc đều có quyền bình đẳng trong các lĩnh vực của đời sống xã hội.", "chỉ có dân tộc đa số mới được phát triển kinh tế.", "người thuộc dân tộc đa số có quyền hơn người thuộc dân tộc thiểu số."],
+                answer: "B"
+            },
+            {
+                question: "Pháp luật quy định hôn nhân phải dựa trên nguyên tắc nào?",
+                options: ["Hôn nhân tự nguyện.", "Hôn nhân do cha mẹ sắp đặt.", "Hôn nhân vì lợi ích kinh tế.", "Hôn nhân vì địa vị xã hội."],
+                answer: "A"
+            },
+            {
+                question: "Theo pháp luật, người lao động có quyền",
+                options: ["đơn phương chấm dứt hợp đồng bất cứ lúc nào.", "tự ý bỏ việc mà không cần thông báo.", "lựa chọn công việc, nơi làm việc.", "yêu cầu tăng lương vô lí."],
+                answer: "C"
+            },
+            {
+                question: "Quyền của công dân về bí mật thư tín, điện thoại, điện tín là quyền",
+                options: ["được bảo đảm an toàn về tài sản.", "được bảo đảm an toàn về thông tin liên lạc.", "được bảo đảm an toàn về tính mạng.", "được bảo đảm an toàn về sức khỏe."],
+                answer: "B"
+            },
+            {
+                question: "Theo pháp luật, tội phạm là hành vi",
+                options: ["vi phạm đạo đức xã hội.", "vi phạm văn hóa truyền thống.", "nguy hiểm cho xã hội.", "vi phạm nội quy cơ quan."],
+                answer: "C"
+            },
+            {
+                question: "Công dân có quyền và nghĩa vụ học tập. Điều này có nghĩa là",
+                options: ["chỉ học sinh, sinh viên mới có nghĩa vụ học tập.", "người giàu có quyền học nhiều hơn người nghèo.", "mọi công dân đều có nghĩa vụ học tập.", "chỉ học sinh dưới 18 tuổi mới có quyền học tập."],
+                answer: "C"
+            },
+            {
+                question: "Bình đẳng trong giáo dục được thể hiện ở việc mọi công dân đều có quyền",
+                options: ["vào bất kì trường học nào.", "học tập, không phân biệt dân tộc, giới tính, tôn giáo.", "chỉ học ở trường công lập.", "chỉ học ở trường tư thục."],
+                answer: "B"
+            },
+            {
+                question: "Pháp luật quy định việc bảo vệ môi trường là trách nhiệm của",
+                options: ["nhà nước và các tổ chức quốc tế.", "chỉ các doanh nghiệp lớn.", "mọi công dân, tổ chức và cá nhân.", "chỉ các cơ quan chức năng."],
+                answer: "C"
+            },
+            {
+                question: "Người dân ở thành phố có quyền và nghĩa vụ gì đối với chính quyền?",
+                options: ["Bỏ phiếu trong các cuộc bầu cử.", "Tự ý xây dựng công trình.", "Tự do đi lại và cư trú.", "Đóng thuế và tuân thủ pháp luật."],
+                answer: "D"
+            },
+            {
+                question: "Một trong những nguyên tắc của hôn nhân và gia đình là",
+                options: ["hôn nhân phải được pháp luật thừa nhận.", "hôn nhân phải do cha mẹ quyết định.", "hôn nhân vì lợi ích kinh tế.", "hôn nhân phải theo phong tục tập quán."],
+                answer: "A"
+            },
+            {
+                question: "Trong xã hội, quyền bình đẳng giới được thể hiện ở việc nam và nữ có quyền",
+                options: ["ngang nhau trong mọi lĩnh vực của đời sống xã hội.", "ngang nhau trong lao động nhưng không trong gia đình.", "ngang nhau trong gia đình nhưng không trong xã hội.", "khác nhau về quyền và nghĩa vụ."],
+                answer: "A"
+            },
+            {
+                question: "Hành vi nào sau đây là vi phạm quyền tự do tín ngưỡng, tôn giáo của công dân?",
+                options: ["Tự nguyện đi lễ chùa.", "Tham gia lễ hội tôn giáo.", "Buộc người khác theo một tôn giáo nhất định.", "Xây dựng nhà thờ theo quy định của pháp luật."],
+                answer: "C"
+            },
+            {
+                question: "Trách nhiệm pháp lý là nghĩa vụ của cá nhân, tổ chức phải chịu những hậu quả bất lợi do hành vi nào gây ra?",
+                options: ["Đúng với quy định của pháp luật.", "Vi phạm pháp luật.", "Đúng với quy định của đạo đức.", "Đúng với quy định của văn hóa."],
+                answer: "B"
+            },
+            {
+                question: "Pháp luật đóng vai trò quan trọng trong việc",
+                options: ["điều chỉnh các quan hệ xã hội.", "chỉ điều chỉnh các quan hệ kinh tế.", "chỉ điều chỉnh các quan hệ chính trị.", "chỉ điều chỉnh các quan hệ hôn nhân."],
+                answer: "A"
+            },
+            {
+                question: "Quyền bình đẳng của công dân được bảo đảm bởi",
+                options: ["sức mạnh của cá nhân.", "sự ủng hộ của gia đình.", "hiến pháp và pháp luật.", "truyền thống văn hóa."],
+                answer: "C"
+            },
+            {
+                question: "Một trong những nguyên tắc của việc giải quyết tranh chấp kinh tế là",
+                options: ["ưu tiên giải quyết bằng bạo lực.", "ưu tiên thương lượng, hoà giải.", "ưu tiên kiện tụng.", "ưu tiên thỏa thuận cá nhân."],
+                answer: "B"
+            },
+            {
+                question: "Công dân có quyền tự do lựa chọn nơi cư trú. Điều này thể hiện",
+                options: ["quyền tự do kinh doanh.", "quyền tự do đi lại.", "quyền tự do học tập.", "quyền tự do ngôn luận."],
+                answer: "B"
+            },
+            {
+                question: "Khi có tranh chấp về đất đai, người dân có quyền",
+                options: ["tự ý lấy lại đất.", "kiện ra tòa án.", "đánh nhau để giành lại đất.", "làm ngơ."],
+                answer: "B"
+            },
+            {
+                question: "Trong kinh doanh, pháp luật bảo vệ quyền",
+                options: ["độc quyền.", "cạnh tranh không lành mạnh.", "lợi ích hợp pháp của các doanh nghiệp.", "sản xuất hàng giả."],
+                answer: "C"
+            },
+            {
+                question: "Việc nhà nước ban hành các chính sách để hỗ trợ người nghèo là thể hiện quyền bình đẳng về",
+                options: ["xã hội.", "kinh tế.", "pháp luật.", "phát triển."],
+                answer: "D"
+            },
+            {
+                question: "Theo quy định của pháp luật, mọi công dân có quyền tham gia vào",
+                options: ["tất cả các hoạt động chính trị.", "các hoạt động quản lý nhà nước và xã hội.", "các hoạt động của quân đội.", "các hoạt động của công an."],
+                answer: "B"
+            },
+            {
+                question: "Quyền bầu cử của công dân được thực hiện theo nguyên tắc",
+                options: ["tự nguyện, trực tiếp, bỏ phiếu kín.", "tự nguyện, gián tiếp, bỏ phiếu công khai.", "bắt buộc, trực tiếp, bỏ phiếu kín.", "bắt buộc, gián tiếp, bỏ phiếu công khai."],
+                answer: "A"
+            },
+            {
+                question: "Khiếu nại là quyền của công dân đề nghị cơ quan, tổ chức, cá nhân có thẩm quyền",
+                options: ["xem xét lại quyết định hành chính.", "thay đổi chính sách.", "thay đổi luật.", "công nhận một bằng cấp."],
+                answer: "A"
+            },
+            {
+                question: "Tố cáo là quyền của công dân báo cho cơ quan, tổ chức, cá nhân có thẩm quyền biết về hành vi",
+                options: ["vi phạm pháp luật của bất kì cá nhân, tổ chức nào.", "vi phạm đạo đức xã hội.", "vi phạm văn hóa truyền thống.", "vi phạm nội quy công ty."],
+                answer: "A"
+            },
+            {
+                question: "Theo pháp luật, người lao động có quyền được hưởng",
+                options: ["lương tối thiểu.", "lương tối đa.", "lương do doanh nghiệp tự quyết định.", "lương theo giờ."],
+                answer: "A"
+            },
+            {
+                question: "Một trong những nghĩa vụ của công dân là",
+                options: ["tham gia các hoạt động tôn giáo.", "tự do kinh doanh không cần giấy phép.", "đóng thuế đầy đủ và đúng thời hạn.", "đi du lịch nước ngoài."],
+                answer: "C"
+            },
+            {
+                question: "Pháp luật về hôn nhân và gia đình quy định việc",
+                options: ["ly hôn tự do.", "kết hôn phải được sự đồng ý của cha mẹ.", "cấm kết hôn giả tạo.", "buộc phải kết hôn."],
+                answer: "C"
+            },
+            {
+                question: "Theo pháp luật, công dân có quyền tự do đi lại trong nước. Điều này có nghĩa là",
+                options: ["có thể đi đến bất kì nơi nào, kể cả vùng cấm.", "có thể đi đến bất kì nơi nào mà pháp luật không cấm.", "chỉ được đi lại trong tỉnh.", "chỉ được đi lại trong thành phố."],
+                answer: "B"
+            },
+            {
+                question: "Khiếu nại và tố cáo là quyền của công dân nhằm",
+                options: ["bảo vệ quyền và lợi ích hợp pháp của mình.", "gây rối trật tự công cộng.", "phá hoại tài sản của người khác.", "trốn tránh trách nhiệm pháp lí."],
+                answer: "A"
+            },
+            {
+                question: "Một trong những quyền cơ bản của công dân trong lĩnh vực văn hóa là quyền",
+                options: ["sáng tạo và hưởng thụ các giá trị văn hóa.", "được cấp tài sản.", "được đi du lịch.", "được miễn thuế."],
+                answer: "A"
+            },
+            {
+                question: "Pháp luật quy định việc bảo vệ môi trường là trách nhiệm của",
+                options: ["chỉ các doanh nghiệp lớn.", "chỉ các cơ quan nhà nước.", "tất cả mọi người.", "chỉ các tổ chức quốc tế."],
+                answer: "C"
+            },
+            {
+                question: "Bình đẳng trong hôn nhân và gia đình thể hiện ở việc",
+                options: ["vợ và chồng có quyền và nghĩa vụ ngang nhau.", "vợ có quyền hơn chồng.", "chồng có quyền hơn vợ.", "cha mẹ có quyền quyết định tất cả."],
+                answer: "A"
+            },
+            {
+                question: "Theo pháp luật, công dân có quyền",
+                options: ["đóng thuế.", "bình đẳng trong kinh doanh.", "bình đẳng trong trách nhiệm pháp lí.", "tất cả các đáp án trên."],
+                answer: "D"
+            }
+        ];
+
+        // Các biến UI
+        const introCard = document.getElementById('intro-card');
+        const quizCard = document.getElementById('quiz-card');
+        const resultCard = document.getElementById('result-card');
+        const startButton = document.getElementById('start-button');
+        const submitButton = document.getElementById('submit-button');
+        const nameInput = document.getElementById('name');
+        const classInput = document.getElementById('class');
+        const resultName = document.getElementById('result-name');
+        const resultClass = document.getElementById('result-class');
+        const scoreDisplay = document.getElementById('score-display');
+        const commentDisplay = document.getElementById('comment-display');
+        const countdownDisplay = document.getElementById('countdown');
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreCircle = document.getElementById('score-circle');
+        const reviewButton = document.getElementById('review-button');
+        
+        let userName = '';
+        let userClass = '';
+        let timerInterval;
+        let timerSeconds = 45 * 60;
+        let shuffledQuestions = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                const minutes = Math.floor(timerSeconds / 60);
+                const seconds = timerSeconds % 60;
+                countdownDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    submitButton.click();
+                }
+            }, 1000);
+        }
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            shuffledQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.innerHTML = `<h3 class="font-semibold text-gray-700">Câu ${index + 1}: ${q.question}</h3>`;
+
+                const optionsList = document.createElement('ul');
+                optionsList.className = 'options-list';
+                
+                const optionLetters = ['A', 'B', 'C', 'D'];
+                const tempOptions = [...q.options];
+                shuffleArray(tempOptions);
+
+                tempOptions.forEach((option, optionIndex) => {
+                    const originalIndex = q.options.indexOf(option);
+                    const originalLetter = optionLetters[originalIndex];
+
+                    const optionItem = document.createElement('li');
+                    optionItem.className = 'option-item';
+                    optionItem.innerHTML = `
+                        <input type="radio" id="q${index}-option${optionIndex}" name="question${index}" value="${originalLetter}" class="hidden">
+                        <label for="q${index}-option${optionIndex}" class="option-label">
+                            <span class="font-bold">${optionLetters[optionIndex]}.</span> ${option}
+                        </label>
+                    `;
+                    optionsList.appendChild(optionItem);
+                });
+
+                questionElement.appendChild(optionsList);
+                quizContainer.appendChild(questionElement);
+            });
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            let score = 0;
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selectedOption) {
+                    if (selectedOption.value === q.answer) {
+                        score++;
+                    }
+                }
+            });
+
+            const finalScore = (score / 40) * 10;
+            let comment = '';
+            let scoreColorClass = '';
+
+            if (finalScore === 10) {
+                comment = 'Xuất sắc! Bạn đã nắm vững kiến thức.';
+                scoreColorClass = 'excellent';
+            } else if (finalScore >= 8) {
+                comment = 'Rất tốt! Bạn cần ôn tập thêm một chút để đạt điểm tuyệt đối.';
+                scoreColorClass = 'good';
+            } else if (finalScore >= 5) {
+                comment = 'Bạn đã hoàn thành tốt, hãy cố gắng hơn nữa nhé!';
+                scoreColorClass = 'average';
+            } else {
+                comment = 'Bạn cần ôn tập lại toàn bộ kiến thức để đạt kết quả cao hơn.';
+                scoreColorClass = 'poor';
+            }
+
+            resultName.textContent = userName;
+            resultClass.textContent = userClass;
+            scoreDisplay.textContent = `${finalScore.toFixed(1)}`;
+            commentDisplay.textContent = comment;
+            scoreCircle.className = `score-circle ${scoreColorClass}`;
+            reviewButton.classList.remove('hidden');
+
+            quizCard.classList.add('hidden');
+            resultCard.classList.remove('hidden');
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function showDetailedReview() {
+            const quizCard = document.getElementById('quiz-card');
+            const resultReviewContainer = document.createElement('div');
+            resultReviewContainer.className = 'mt-8';
+            resultCard.appendChild(resultReviewContainer);
+            reviewButton.style.display = 'none'; // Hide the button
+            
+            // Add loading state
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-indicator';
+            loadingDiv.className = 'loading';
+            loadingDiv.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+            resultReviewContainer.appendChild(loadingDiv);
+
+            const incorrectAnswers = [];
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selectedOption) {
+                    if (selectedOption.value !== q.answer) {
+                        incorrectAnswers.push({
+                            question: q.question,
+                            options: q.options,
+                            correctAnswer: q.options[['A','B','C','D'].indexOf(q.answer)],
+                            userAnswer: q.options[['A','B','C','D'].indexOf(selectedOption.value)]
+                        });
+                    }
+                }
+            });
+
+            if (incorrectAnswers.length === 0) {
+                loadingDiv.innerHTML = '<p class="text-xl font-semibold text-green-600">Bạn đã trả lời đúng tất cả các câu hỏi. Xuất sắc!</p>';
+                return;
+            }
+
+            for (const incorrect of incorrectAnswers) {
+                const prompt = `Giải thích tại sao "${incorrect.correctAnswer}" là đúng và "${incorrect.userAnswer}" là sai cho câu hỏi sau: "${incorrect.question}". Trả lời ngắn gọn trong 2-3 câu.`;
+
+                try {
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: prompt }] }],
+                        tools: [{ "google_search": {} }],
+                        systemInstruction: {
+                            parts: [{ text: "Act as an educational assistant providing explanations for quiz answers." }]
+                        },
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+                    const explanationText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    const explanationElement = document.createElement('div');
+                    explanationElement.className = 'question';
+                    explanationElement.innerHTML = `
+                        <p class="font-semibold text-gray-700">Câu hỏi: ${incorrect.question}</p>
+                        <p class="mt-2 text-red-600">Câu trả lời của bạn: ${incorrect.userAnswer}</p>
+                        <p class="text-green-600">Đáp án đúng: ${incorrect.correctAnswer}</p>
+                        <div class="explanation">
+                            <p class="font-semibold text-blue-800">Giải thích:</p>
+                            <p>${explanationText || "Không thể tạo giải thích. Vui lòng thử lại sau."}</p>
+                        </div>
+                    `;
+                    resultReviewContainer.appendChild(explanationElement);
+                } catch (error) {
+                    const explanationElement = document.createElement('div');
+                    explanationElement.className = 'question';
+                    explanationElement.innerHTML = `
+                        <p class="font-semibold text-gray-700">Câu hỏi: ${incorrect.question}</p>
+                        <p class="mt-2 text-red-600">Câu trả lời của bạn: ${incorrect.userAnswer}</p>
+                        <p class="text-green-600">Đáp án đúng: ${incorrect.correctAnswer}</p>
+                        <div class="explanation text-red-600">
+                            <p>Không thể tạo giải thích. Vui lòng thử lại sau.</p>
+                        </div>
+                    `;
+                    resultReviewContainer.appendChild(explanationElement);
+                }
+            }
+            loadingDiv.remove();
+        }
+
+        startButton.addEventListener('click', () => {
+            userName = nameInput.value.trim();
+            userClass = classInput.value.trim();
+
+            if (userName === '' || userClass === '') {
+                // Sử dụng alert() để thông báo cho người dùng
+                alert('Vui lòng nhập đầy đủ Họ tên và Lớp để bắt đầu!');
+                return;
+            }
+
+            introCard.classList.add('hidden');
+            quizCard.classList.remove('hidden');
+
+            shuffledQuestions = [...questions];
+            shuffleArray(shuffledQuestions);
+            shuffledQuestions = shuffledQuestions.slice(0, 40);
+            
+            renderQuiz();
+            startTimer();
+        });
+
+        submitButton.addEventListener('click', showResults);
+        reviewButton.addEventListener('click', showDetailedReview);
+    </script>
+</body>
+</html>
